@@ -4,7 +4,7 @@ A pixel-art browser adventure designed by **Colin** — a Two Tails Games produc
 
 Play it: https://staticoverdub.github.io/colins-knight-game/
 
-- **Controls (keyboard):** WASD / arrows to move · Space to swing · E to talk/open · Q for a potion · P to pause
+- **Controls (keyboard):** WASD / arrows to move · Space to swing · E to talk/open · Q for a potion · P to pause · F for fullscreen
 - **Controls (phone/tablet):** left thumb to move · red button to swing · TALK to talk/open · potion button to drink
 
 ## Credits
