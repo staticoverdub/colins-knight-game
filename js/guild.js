@@ -82,7 +82,7 @@ function drawRaise() {
 }
 
 /* ---------------- economy: shop & forge ---------------- */
-const PRICE = { potion: 40, steel: 400, flame: 1200, arrows: 30, bombs: 40 };
+const PRICE = { potion: 40, steel: 800, flame: 2400, arrows: 30, bombs: 40 };
 for (const it of SHOP) if (PRICE[it.id]) it.price = PRICE[it.id];
 const HEART_PRICES = [300, 600, 1000];
 {
