@@ -809,7 +809,7 @@ function damageEnemy(e, dmg, fx, fy) {
 function slimeColors(v) { return v === 'green' ? ['#7be04f', '#3e8f2a', '#c9ff9e'] : v === 'blue' ? ['#5fc8ff', '#2a6fd0', '#d0f0ff'] : ['#b56bff', '#6b2fb0', '#ecd0ff']; }
 function killEnemy(e) {
   e.dead = true; G.kills++;
-  if (e.type === 'slime') { sfx('slime_die', 0.8); burst(e.x, e.y - 12, 26, slimeColors(e.v), 180, 0.7, 4); G.zone.decals = G.zone.decals || []; G.decals.push({ x: e.x, y: e.y, a: 0.8, t: 8 }); }
+  if (e.type === 'slime') { sfx('slime_die', 0.8); burst(e.x, e.y - 12, 26, slimeColors(e.v), 180, 0.7, 4); G.zone.decals = G.zone.decals || []; G.decals.push({ x: e.x, y: e.y, a: 0.8, t: 8, v: e.v }); }
   else { sfx('goblin_die', 0.8, e.type === 'archer' ? 1.15 : 1); burst(e.x, e.y - 20, 26, ['#6b8f3a', '#8b5a2b', '#fff', '#3a2a1a'], 180, 0.7, 4); }
   burst(e.x, e.y - 16, 10, ['#fff'], 60, 0.5, 2, -30, true);
   if (!e.minion || Math.random() < 0.4) lootFor(e);
@@ -1335,7 +1335,8 @@ function drawWorld() {
   ctx.save(); ctx.translate(Math.round(sx), Math.round(sy));
   ctx.drawImage(z.ground, Math.round(cam.x), Math.round(cam.y), W, H, 0, 0, W, H);
   // decals
-  for (const d of G.decals) { const im = IMG.splat; if (!im) continue; ctx.globalAlpha = d.a; const s = d.big ? 3 : 1; drawImg(im, d.x - 24 * s - cam.x, d.y - 30 * s - cam.y, 48 * s, 48 * s); } ctx.globalAlpha = 1;
+  const SPLAT_TINT = { blue: 'rgba(70,150,255,0.8)', purple: 'rgba(170,80,255,0.8)', ice: 'rgba(190,240,255,0.85)', fire: 'rgba(255,110,30,0.85)' };
+  for (const d of G.decals) { let im = IMG.splat; if (!im) continue; if (SPLAT_TINT[d.v]) im = tinted(im, SPLAT_TINT[d.v], 'source-atop', 'splat_' + d.v); ctx.globalAlpha = d.a; const s = d.big ? 3 : 1; drawImg(im, d.x - 24 * s - cam.x, d.y - 30 * s - cam.y, 48 * s, 48 * s); } ctx.globalAlpha = 1;
   drawAct2Ground();
   // shockwaves (on ground)
   for (const w of G.waves) { const a = 1 - w.r / w.max; ctx.strokeStyle = `rgba(160,255,120,${a * 0.9})`; ctx.lineWidth = 6; ctx.beginPath(); ctx.ellipse(w.x - cam.x, w.y - cam.y, w.r, w.r / 2, 0, 0, 6.283); ctx.stroke(); ctx.strokeStyle = `rgba(60,120,40,${a * 0.6})`; ctx.lineWidth = 12; ctx.beginPath(); ctx.ellipse(w.x - cam.x, w.y - cam.y, w.r - 8, (w.r - 8) / 2, 0, 0, 6.283); ctx.stroke(); }
