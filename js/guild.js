@@ -95,11 +95,11 @@ const HERO_SHIELD = SHOP.splice(SHOP.findIndex(i => i.id === 'shield'), 1)[0];
 const STORE = SHOP.slice();
 const ARMOR = [{ k: null, mult: 1 }, { k: 'leather', mult: 0.75 }, { k: 'chain', mult: 0.5 }, { k: 'plate', mult: 0.3 }];
 const FORGE = [
-  { id: 'leather', name: 'it_leather', desc: 'it_leather_d', price: 350, icon: 'gear/leather', ok: () => (G.armor || 0) < 1, owned: () => (G.armor || 0) >= 1, buy: () => { G.armor = 1; } },
-  { id: 'chain', name: 'it_chain', desc: 'it_chain_d', price: 900, icon: 'gear/chain', ok: () => (G.armor || 0) < 2, owned: () => (G.armor || 0) >= 2, buy: () => { G.armor = 2; } },
-  { id: 'plate', name: 'it_plate', desc: 'it_plate_d', price: 2400, icon: 'gear/plate', show: () => G.flags.act2, ok: () => (G.armor || 0) < 3, owned: () => (G.armor || 0) >= 3, buy: () => { G.armor = 3; } },
-  { id: 'iron', name: 'it_iron', desc: 'it_iron_d', price: 450, icon: 'gear/ironshield', ok: () => (G.shield || 1) < 1.5, owned: () => (G.shield || 1) >= 1.5, buy: () => { G.shield = 1.5; } },
-  Object.assign(HERO_SHIELD, { price: 1600, ok: () => (G.shield || 1) < 2, owned: () => (G.shield || 1) >= 2 })
+  { id: 'leather', name: 'it_leather', desc: 'it_leather_d', price: 700, icon: 'gear/leather', ok: () => (G.armor || 0) < 1, owned: () => (G.armor || 0) >= 1, buy: () => { G.armor = 1; } },
+  { id: 'chain', name: 'it_chain', desc: 'it_chain_d', price: 1800, icon: 'gear/chain', ok: () => (G.armor || 0) < 2, owned: () => (G.armor || 0) >= 2, buy: () => { G.armor = 2; } },
+  { id: 'plate', name: 'it_plate', desc: 'it_plate_d', price: 4800, icon: 'gear/plate', show: () => G.flags.act2, ok: () => (G.armor || 0) < 3, owned: () => (G.armor || 0) >= 3, buy: () => { G.armor = 3; } },
+  { id: 'iron', name: 'it_iron', desc: 'it_iron_d', price: 900, icon: 'gear/ironshield', ok: () => (G.shield || 1) < 1.5, owned: () => (G.shield || 1) >= 1.5, buy: () => { G.shield = 1.5; } },
+  Object.assign(HERO_SHIELD, { price: 3200, ok: () => (G.shield || 1) < 2, owned: () => (G.shield || 1) >= 2 })
 ];
 let VENDOR = 'store';
 const VEND_VO = { store: { greet: 's_greet', buy: 's_buy', poor: 's_poor', bye: 's_bye' }, forge: { greet: 'f_greet', buy: 'f_buy', poor: 'f_poor', bye: 'f_bye' } };

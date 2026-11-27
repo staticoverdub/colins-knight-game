@@ -16,6 +16,8 @@ Play it: https://staticoverdub.github.io/colins-knight-game/
 
 **Guild & Gear update.** Captain Rook's Adventurers' Guild posts endless procedural side jobs (hunts, gathering, lost items, named bounty monsters) that pay coins and, every third job, a Piece of Heart. Bramble's Forge sells armor (Leather → Chainmail → Knight's Plate) and shields (Iron → Hero). Heart Containers drop from every boss, and every treasure chest holds a Piece of Heart (four make a new heart). New undead: bone-throwing Skeletons that rebuild themselves, Wraiths that strike from behind, and the necromancer Lich. All the townsfolk now talk (English & Korean). There are a few Daegu-flavored easter eggs hidden around too.
 
+**The Chronicle.** Wendel, a wandering bard, follows your knight and writes a storybook of *your* playthrough: the real days you played, every land you reach, each boss (and how many tries it took), close calls, falls, bounties, gear and pets. Big moments are captured straight from the game and painted in a storybook style. Read it from the pause menu, and share any page as an image. (`js/chronicle.js`)
+
 ## Credits
 - Game Director & Designer: Colin
 - Executive Producers: Maki & Ryoshi
