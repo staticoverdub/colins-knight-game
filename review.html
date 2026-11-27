@@ -1,0 +1,64 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Art Review</title>
+<style>
+body{background:#1b1d2a;color:#eee;font-family:system-ui,sans-serif;margin:24px}
+h1{margin:0 0 4px}h2{margin:32px 0 8px;color:#ffd166}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+figure{margin:0;background:#2a2d40;border-radius:10px;padding:10px;text-align:center}
+img{image-rendering:pixelated;width:160px;height:160px;object-fit:contain;
+ background:repeating-conic-gradient(#33364a 0 25%,#2a2d40 0 50%) 0 0/16px 16px;border-radius:6px}
+img.big{width:256px;height:256px}img.huge{width:384px;height:384px}
+figcaption{font-size:13px;margin-top:6px;color:#bbb}
+</style></head><body>
+<h1>🗡️ Colin's Knight Game: Art Review</h1>
+<p>Refresh this page as new art comes in.</p>
+<h2>🎤 Voices: Colin, pick your favorites!</h2>
+<div class="row" id="voices"></div>
+<div id="app"></div>
+<script>
+const dirs=["south","south-east","east","north-east","north","north-west","west","south-west"];
+const sections=[
+ ["Hero Knight","knight",dirs.map(d=>[d+".png",d])],
+ ["Goblin","goblin",dirs.map(d=>[d+".png",d])],
+ ["GIANT GOBLINSLIME ✅ Colin's pick","boss",[["goblinslime.png","The final boss"]],"huge"],
+ ["Shopkeeper","shopkeeper",dirs.map(d=>[d+".png",d])],
+ ["Items & Slimes","items",[...Array(16)].map((_,i)=>[`candidate_${i}.png`,`#${i+1}`])],
+ ["Scenery","scenery",[...Array(16)].map((_,i)=>[`candidate_${i}.png`,`#${i+1}`])],
+ ["Buildings","buildings",[["cottage.png","Cottage"],["shop.png","Shop"]],"big"],
+ ["Tiles","tiles",[["path_grass.png","Dirt path / grass"],["cobble_grass.png","Cobblestone / grass"]],"big"],
+];
+const vbox=document.getElementById("voices");
+for(const [f,cap] of [
+  ["voice_design/boss_1.mp3","Goblinslime voice #1"],["voice_design/boss_2.mp3","Goblinslime voice #2"],["voice_design/boss_3.mp3","Goblinslime voice #3"],
+  ["voice_design/shop_1.mp3","Shopkeeper voice #1"],["voice_design/shop_2.mp3","Shopkeeper voice #2"],["voice_design/shop_3.mp3","Shopkeeper voice #3"],
+  ["raw/narrator_intro.mp3","Narrator (intro)"],["raw/knight_beam.mp3","Knight: sword beam shout"],
+  ...["swing","hit","slime_die","goblin_die","coin","beam","heal","hurt","boss_roar","boss_slam","buy","chest"].map(s=>[`sfx/${s}.mp3`,`SFX: ${s}`])]){
+  const fig=document.createElement("figure");fig.style.width="260px";
+  const a=document.createElement("audio");a.controls=true;a.src="assets/audio/"+f;a.style.width="240px";
+  const c=document.createElement("figcaption");c.textContent=cap;fig.append(c,a);vbox.append(fig);
+}
+const app=document.getElementById("app");
+// animated walk previews
+for(const who of ["knight","goblin"]){
+  const h=document.createElement("h2");h.textContent=who[0].toUpperCase()+who.slice(1)+" walk (animated)";app.append(h);
+  const row=document.createElement("div");row.className="row";app.append(row);
+  for(const d of dirs){
+    const fig=document.createElement("figure");const img=new Image();let f=0;
+    img.src=`assets/art/${who}/walk/${d}/frame_000.png`;
+    img.onerror=()=>fig.remove();
+    setInterval(()=>{f=(f+1)%6;img.src=`assets/art/${who}/walk/${d}/frame_00${f}.png`},120);
+    const c=document.createElement("figcaption");c.textContent=d;fig.append(img,c);row.append(fig);
+  }
+}
+for(const [title,folder,items,cls] of sections){
+  const h=document.createElement("h2");h.textContent=title;app.append(h);
+  const row=document.createElement("div");row.className="row";app.append(row);
+  for(const [f,cap] of items){
+    const fig=document.createElement("figure");
+    const img=new Image();img.src=`assets/art/${folder}/${f}`;if(cls)img.className=cls;
+    img.onerror=()=>fig.remove();
+    const c=document.createElement("figcaption");c.textContent=cap;
+    fig.append(img,c);row.append(fig);
+  }
+}
+</script></body></html>
