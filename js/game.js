@@ -28,7 +28,7 @@ function resize() {
   W = clamp(Math.round(H * innerWidth / innerHeight / 2) * 2, 640, 960);
   const s = Math.min(innerWidth / W, innerHeight / H);
   const cw = Math.floor(W * s), ch = Math.floor(H * s);
-  PR = clamp(Math.ceil(s * (devicePixelRatio || 1)), 1, 3);
+  PR = clamp(Math.ceil(s * (devicePixelRatio || 1)), 1, IS_TOUCH ? 2 : 3);   // phones: 2x is plenty for pixel art and much lighter on the GPU
   cv.width = W * PR; cv.height = H * PR;
   stage.style.width = cw + 'px'; stage.style.height = ch + 'px';
   document.documentElement.style.setProperty('--u', (cw / W) + 'px');
@@ -130,6 +130,7 @@ addEventListener('keydown', e => {
   if (document.activeElement && document.activeElement.tagName === 'INPUT') { if (e.code === 'Enter') $('startBtn').click(); return; }
   if (G.state === 'shop') { shopKey(e); e.preventDefault(); return; }
   if (G.state === 'warp') { warpKey(e); e.preventDefault(); return; }
+  if (G.state === 'guild') { guildKey(e); e.preventDefault(); return; }
   const a = KEYMAP[e.code]; if (!a) return;
   if (!K[a]) P[a] = true; K[a] = true; e.preventDefault();
 });
@@ -170,7 +171,20 @@ setupTouch();
 $('pauseBtn').addEventListener('click', () => togglePause());
 
 /* ---------------- image helpers ---------------- */
-function loadImg(k, src) { return new Promise(res => { const i = new Image(); i.onload = () => { IMG[k] = i; res(); }; i.onerror = () => { console.warn('img fail', src); res(); }; i.src = src; }); }
+function loadImgFile(k, src) { return new Promise(res => { const i = new Image(); i.onload = () => { IMG[k] = i; res(); }; i.onerror = () => { console.warn('img fail', src); res(); }; i.src = src; }); }
+/* sprite atlases: a handful of big sheets instead of 1,000+ little files (built by tools/pack_atlas.py) */
+let ATLAS = null; const SHEETS = [];
+const atlasReady = fetch('assets/atlas/atlas.json').then(r => r.ok ? r.json() : null).then(a => {
+  if (!a) return; ATLAS = a.frames;
+  for (let i = 0; i < a.sheets; i++) SHEETS[i] = new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = `assets/atlas/atlas_${i}.png`; });
+}).catch(() => { });
+async function loadImg(k, src) {
+  await atlasReady;
+  const f = ATLAS && ATLAS[src]; const sheet = f && await SHEETS[f[0]];
+  if (!sheet) return loadImgFile(k, src);
+  const c = document.createElement('canvas'); c.width = f[3]; c.height = f[4];
+  c.getContext('2d').drawImage(sheet, f[1], f[2], f[3], f[4], 0, 0, f[3], f[4]); IMG[k] = c;
+}
 function scan(im) {
   const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0);
   try { return g.getImageData(0, 0, im.width, im.height).data; } catch (e) { return null; }
@@ -182,10 +196,14 @@ function bottomRow(im) {
 }
 const tintCache = new Map(); let TID = 0;
 function tinted(im, color, mode = 'source-atop', key = '') {
-  const k = (im.src || im._tid || (im._tid = 'c' + (++TID))) + color + mode + key; if (tintCache.has(k)) return tintCache.get(k);
+  let m = im._tints; if (!m) { m = new Map(); try { Object.defineProperty(im, '_tints', { value: m }); } catch (e) { im._tints = m; } }
+  const k = color + mode + key; const hit = m.get(k); if (hit) return hit;
+  const r = tintedMake(im, color, mode); m.set(k, r); return r;
+}
+function tintedMake(im, color, mode) {
   const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d');
   g.drawImage(im, 0, 0); g.globalCompositeOperation = mode; g.fillStyle = color; g.fillRect(0, 0, c.width, c.height);
-  tintCache.set(k, c); return c;
+  return c;
 }
 const whiteOf = im => tinted(im, '#fff', 'source-in');
 let BOSS_EYES = [];
@@ -664,7 +682,7 @@ function hurtPlayer(dmg, sx, sy, blockable = true) {
   if (PL.dash > 0 || PL.dashInv > 0) return 'dodged';
   if (blockable && PL.atk <= 0) {
     const [fx, fy] = DV[PL.face]; const dx = sx - PL.x, dy = sy - (PL.y - 22); const l = Math.hypot(dx, dy) || 1;
-    if ((dx * fx + dy * fy) / l > ((G.shield || 1) >= 2 ? -0.05 : 0.45)) {
+    if ((dx * fx + dy * fy) / l > ((G.shield || 1) >= 2 ? -0.05 : (G.shield || 1) >= 1.5 ? 0.15 : 0.45)) {
       sfx('block', 0.9); PL.blockFx = 0.25; PL.kbx = -fx * 140; PL.kby = -fy * 140;
       burst(PL.x + fx * 18, PL.y - 24 + fy * 14, 10, ['#fff', '#ffe9a0', '#bfe3ff'], 160, 0.3, 2, 0, true);
       G.hitstop = 0.04;
@@ -705,7 +723,7 @@ function updatePlayer(dt) {
     PL.atk -= dt; const p = 1 - PL.atk / ATK_DUR;
     if (p > 0.2 && p < 0.8) swordHits();
   } else if (l > 0.2) {
-    mx /= Math.max(1, l); my /= Math.max(1, l);
+    mx /= Math.max(1, l); my /= Math.max(1, l); setAim(mx, my);
     if (Math.abs(mx) > Math.abs(my) + 0.05) PL.face = mx > 0 ? 'east' : 'west'; else if (Math.abs(my) > 0.05) PL.face = my > 0 ? 'south' : 'north';
     const sp = SPEED * Math.min(1, l);
     moveBody(PL, mx * sp * dt, my * sp * dt, 12, true); PL.moving = true; PL.walkT += dt * Math.min(1, l);
@@ -727,6 +745,13 @@ function updatePlayer(dt) {
   // gate message
   if (z.gate && z.exits.n && !gateOpen(z) && PL.y < 180 && Math.abs(PL.x - z.pw / 2) < 120 && (!G.toast || G.toast.t < 0.5)) toast(z.gate !== 'clear' ? t('boss_holds', t(BOSSNAME[z.gate] || 'bn_grukk')) : t('defeat_all', remaining()), 2.5);
 }
+function setAim(mx, my) { const a = Math.round(Math.atan2(my, mx) / (Math.PI / 4)) * (Math.PI / 4); PL.aim = { x: Math.round(Math.cos(a) * 1000) / 1000, y: Math.round(Math.sin(a) * 1000) / 1000 }; }
+function aimDir() {
+  const mx = (K.right ? 1 : 0) - (K.left ? 1 : 0) + joy.dx, my = (K.down ? 1 : 0) - (K.up ? 1 : 0) + joy.dy;
+  if (Math.hypot(mx, my) > 0.3) setAim(mx, my);
+  const a = PL.aim, [fx, fy] = DV[PL.face];
+  return a && (a.x * fx + a.y * fy) > 0.5 ? [a.x, a.y] : [fx, fy];
+}
 function startDash(mx, my, l) {
   let dx, dy; if (l > 0.2) { dx = mx / l; dy = my / l; } else { [dx, dy] = DV[PL.face]; }
   if (Math.abs(dx) > Math.abs(dy) + 0.05) PL.face = dx > 0 ? 'east' : 'west'; else PL.face = dy > 0 ? 'south' : 'north';
@@ -738,7 +763,7 @@ function startAttack() {
   PL.atk = ATK_DUR; PL.atkCd = 0.38; PL.swing++; sfx('swing', 0.7);
   if (!voiceBusy() && Math.random() < 0.18) voice('k_attack');
   if (PL.hp >= G.maxHp && !G.beams.length) {
-    const [fx, fy] = DV[PL.face];
+    const [fx, fy] = aimDir();
     G.beams.push({ x: PL.x + fx * 20, y: PL.y - 24 + fy * 16, vx: fx * 330, vy: fy * 330, life: 1.1, dmg: SWORD[G.sword].dmg, flame: G.sword === 3, ang: Math.atan2(fy, fx) });
     sfx('beam', 0.6);
     if (!G.beamTipShown) { G.beamTipShown = true; voice('k_beam'); toast(t('beam_tip'), 3.5); }
@@ -756,7 +781,7 @@ function swordHits() {
   for (const a of G.arrows) if (dist(hx, hy, a.x, a.y) < R + 6) { a.life = 0; burst(a.x, a.y, 6, ['#8b5a2b', '#ddd'], 100, 0.3, 2); sfx('arrow_block', 0.5, 1.2); }
   for (const g of G.goos) if (dist(hx, hy, g.x, g.y) < R + 8) { g.life = 0; burst(g.x, g.y, 6, ['#7be04f', '#3e8f2a'], 100, 0.3, 3); sfx('block', 0.4, 1.4); }
   for (const p of G.zone.props) if (p.cut && !p.gone && dist(hx, hy, p.x, p.y - 16) < R + 14) {
-    p.gone = true; burst(p.x, p.y - 18, 16, ['#3f9a3a', '#2a6d2a', '#7fd060'], 140, 0.6, 3); sfx('swing', 0.5, 1.4);
+    p.gone = true; burst(p.x, p.y - 18, 16, ['#3f9a3a', '#2a6d2a', '#7fd060'], 140, 0.6, 3); sfx('swing', 0.5, 1.4); if (p.egg) { eggCut(p); continue; }
     const r = Math.random(); if (r < 0.3) drop(p.x, p.y - 8, 'coin'); else if (r < 0.4) drop(p.x, p.y - 8, 'heart');
   }
 }
@@ -1355,7 +1380,8 @@ function drawWorld() {
   }
   // y-sorted drawables
   const list = [];
-  for (const p of z.props) if (!p.gone) list.push({ y: p.y, f: () => drawProp(p) });
+  const cx0 = cam.x - 260, cx1 = cam.x + W + 260, cy0 = cam.y - 60, cy1 = cam.y + H + 420;
+  for (const p of z.props) if (!p.gone && p.x > cx0 && p.x < cx1 && p.y > cy0 && p.y < cy1) list.push({ y: p.y, f: () => drawProp(p) });
   for (const e of G.enemies) list.push({ y: e.y, f: () => drawEnemy(e) });
   if (G.boss) list.push({ y: G.boss.y, f: drawBoss });
   if (G.mini) list.push({ y: G.mini.y, f: drawMini });
@@ -1453,6 +1479,18 @@ function drawPet(p) {
   if (dist(p.x, p.y, PL.x, PL.y) < 90) txt(p.name, p.x - cam.x, p.y - bot - 6 - cam.y, 6, p.key === 'maki' ? '#c9d6e8' : '#ffb36b', 'center');
   if (p.happy > 0 && Math.random() < 0.15) G.parts.push({ x: p.x + rand(-10, 10), y: p.y - 30, vx: 0, vy: -30, g: 0, life: 0.8, max: 0.8, c: '#ff6b8a', s: 3, glow: true });
 }
+/* pre-rendered light sprites: drawing a cached image is far cheaper than building gradients every frame */
+const GLOWS = new Map(); let CUT = null;
+function cutSprite() {
+  if (CUT) return CUT; CUT = document.createElement('canvas'); CUT.width = CUT.height = 128; const g = CUT.getContext('2d');
+  const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.5, 'rgba(0,0,0,0.6)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return CUT;
+}
+function glowSprite(c, a = 1) {
+  const k = c + a; let s = GLOWS.get(k); if (s) return s;
+  s = document.createElement('canvas'); s.width = s.height = 64; const g = s.getContext('2d');
+  const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, c + a + ')'); gr.addColorStop(1, c + '0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  GLOWS.set(k, s); return s;
+}
 const LC = document.createElement('canvas'); LC.width = W; LC.height = H; const lctx = LC.getContext('2d');
 function drawLighting(z) {
   let dark = z.dark; if (G.boss && G.boss.phase === 2) dark += 0.06;
@@ -1482,12 +1520,15 @@ function drawLighting(z) {
   lctx.globalCompositeOperation = 'source-over'; lctx.clearRect(0, 0, W, H);
   lctx.fillStyle = `rgba(6,8,26,${dark})`; lctx.fillRect(0, 0, W, H);
   lctx.globalCompositeOperation = 'destination-out';
-  for (const l of lights) { const x = l.x - cam.x, y = l.y - cam.y; if (x < -l.r || x > W + l.r || y < -l.r || y > H + l.r) continue; const g = lctx.createRadialGradient(x, y, 0, x, y, l.r); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.5, 'rgba(0,0,0,0.6)'); g.addColorStop(1, 'rgba(0,0,0,0)'); lctx.fillStyle = g; lctx.fillRect(x - l.r, y - l.r, l.r * 2, l.r * 2); }
+  const cut = cutSprite();
+  for (const l of lights) { const x = l.x - cam.x, y = l.y - cam.y; if (x < -l.r || x > W + l.r || y < -l.r || y > H + l.r) continue; lctx.drawImage(cut, x - l.r, y - l.r, l.r * 2, l.r * 2); }
   ctx.drawImage(LC, 0, 0, W, H);
-  ctx.globalCompositeOperation = 'lighter';
-  for (const l of lights) { if (!l.c) continue; const x = l.x - cam.x, y = l.y - cam.y; if (x < -l.r || x > W + l.r || y < -l.r || y > H + l.r) continue; const g = ctx.createRadialGradient(x, y, 0, x, y, l.r * 0.8); g.addColorStop(0, l.c + (0.28 * dark + 0.05) + ')'); g.addColorStop(1, l.c + '0)'); ctx.fillStyle = g; ctx.fillRect(x - l.r, y - l.r, l.r * 2, l.r * 2); }
-  ctx.globalCompositeOperation = 'source-over';
+  ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, 0.28 * dark + 0.05);
+  for (const l of lights) { if (!l.c) continue; const x = l.x - cam.x, y = l.y - cam.y; if (x < -l.r || x > W + l.r || y < -l.r || y > H + l.r) continue; const r = l.r * 0.8; ctx.drawImage(glowSprite(l.c), x - r, y - r, r * 2, r * 2); }
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
 }
+function heartRowOffset() { return (Math.ceil(G.maxHp / 2 / 10) - 1) * 20; }
+function hudLW() { return Math.max(210, Math.min(10, G.maxHp / 2) * 22 + 18); }
 function hudPanel(x, y, w, h, a = 0.78) {
   ctx.fillStyle = `rgba(12,10,26,${a})`; ctx.fillRect(x + 2, y, w - 4, h); ctx.fillRect(x, y + 2, w, h - 4);
   ctx.fillStyle = '#c8a050'; ctx.fillRect(x + 2, y, w - 4, 1); ctx.fillRect(x + 2, y + h - 1, w - 4, 1); ctx.fillRect(x, y + 2, 1, h - 4); ctx.fillRect(x + w - 1, y + 2, 1, h - 4);
@@ -1496,23 +1537,27 @@ function hudPanel(x, y, w, h, a = 0.78) {
 function drawHUD() {
   if (G.state === 'cine' && G.cineT < 0.1) return;
   // ---- left panel: hearts, items, dash ----
-  const nh = G.maxHp / 2, lw = Math.max(170, nh * 22 + 18);
-  hudPanel(6, 6, lw, 78);
+  const nh = G.maxHp / 2, lw = hudLW(), ho = heartRowOffset();
+  hudPanel(6, 6, lw, 78 + ho);
   const hi = IMG.heart, dk = hi ? tinted(hi, 'rgba(20,10,30,0.85)', 'source-atop', 'dark') : null;
   for (let i = 0; i < nh; i++) {
-    const x = 12 + i * 22, y = 10; const v = PL.hp - i * 2;
+    const x = 12 + (i % 10) * 22, y = 10 + Math.floor(i / 10) * 20; const v = PL.hp - i * 2;
     const pulse = PL.hp <= 2 && v > 0 ? Math.sin(G.t * 10) * 1.5 : 0;
     drawImg(dk, x, y, 24, 24);
-    if (v >= 2) drawImg(hi, x - pulse / 2, y - pulse / 2, 24 + pulse, 24 + pulse);
-    else if (v === 1) { ctx.save(); ctx.beginPath(); ctx.rect(x, y, 12, 24); ctx.clip(); drawImg(hi, x, y, 24, 24); ctx.restore(); }
+    if (v >= 1.99) drawImg(hi, x - pulse / 2, y - pulse / 2, 24 + pulse, 24 + pulse);
+    else if (v > 0) { ctx.save(); ctx.beginPath(); ctx.rect(x, y, Math.max(3, Math.round(12 * v)), 24); ctx.clip(); drawImg(hi, x, y, 24, 24); ctx.restore(); }
   }
+  ctx.save(); ctx.translate(0, ho);
   drawImg(IMG.coin, 12, 38, 20, 20); txt('' + G.coins, 34, 44, 8, '#ffd166');
-  drawImg(IMG.potion, 78, 36, 22, 22); txt('x' + G.potions, 100, 44, 8, '#ff8fa8');
-  drawImg(IMG[SWORD[G.sword].icon], 132, 36, 22, 22);
+  drawImg(IMG.potion, 84, 36, 22, 22); txt('x' + G.potions, 106, 44, 8, '#ff8fa8');
+  drawImg(IMG[SWORD[G.sword].icon], 138, 36, 22, 22);
+  if (G.armor) drawImg(IMG['gear_' + ['', 'leather', 'chain', 'plate'][G.armor]], 160, 36, 22, 22);
+  if ((G.shield || 1) > 1) drawImg(IMG[(G.shield || 1) >= 2 ? 'i_heroshield' : 'gear_ironshield'], 182, 36, 22, 22);
   const ready = clamp(1 - Math.max(0, PL.dashCd) / DASH_CD, 0, 1);
   txt(t('dash'), 12, 66, 6, ready >= 1 ? '#9fe0ff' : '#557', 'left', false);
   ctx.fillStyle = '#000'; ctx.fillRect(43, 65, lw - 55, 8); ctx.fillStyle = '#1a2a4a'; ctx.fillRect(44, 66, lw - 57, 6);
   ctx.fillStyle = ready >= 1 ? (Math.sin(G.t * 6) > 0 ? '#6bd5ff' : '#9fe0ff') : '#3a6ab0'; ctx.fillRect(44, 66, (lw - 57) * ready, 6);
+  ctx.restore();
   if (IS_TOUCH) $('bPn').textContent = G.potions;
   // ---- right panel: zone + journey map ----
   const z = G.zone, rw = 210, rx = W - rw - 6 - (IS_TOUCH ? 44 : 0);
@@ -1553,7 +1598,7 @@ function drawHUD() {
   // banner
   if (G.banner) { const b = G.banner; const a = clamp(Math.min(b.t, 3.2 - b.t) * 2, 0, 1); ctx.globalAlpha = a; ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(0, 120, W, 64); ctx.fillStyle = '#ffd166'; ctx.fillRect(0, 120, W, 2); ctx.fillRect(0, 182, W, 2); txt(b.title, W / 2, 134, 20, '#ffd166', 'center'); txt(b.sub, W / 2, 162, 8, '#fff', 'center'); ctx.globalAlpha = 1; }
   // toast
-  if (G.toast) { const a = clamp(Math.min(G.toast.t * 3, (G.toast.max - G.toast.t) * 6), 0, 1); ctx.globalAlpha = a; const lines = wrap(G.toast.text, 560, 8); lines.forEach((l, i) => txt(l, W / 2, 112 + i * 16, 8, '#fff', 'center')); ctx.globalAlpha = 1; }
+  if (G.toast) { const a = clamp(Math.min(G.toast.t * 3, (G.toast.max - G.toast.t) * 6), 0, 1); ctx.globalAlpha = a; const lines = wrap(G.toast.text, 560, 8); lines.forEach((l, i) => txt(l, W / 2, (G.toastY || 112) + i * 16, 8, '#fff', 'center')); ctx.globalAlpha = 1; }
   // subtitle
   if (G.subtitle && G.state !== 'dialog') { const lines = wrap(G.subtitle.text, 600, 8); const h = lines.length * 14 + 10; const y = H - (G.boss ? 70 : 24) - h; ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(W / 2 - 310, y, 620, h); lines.forEach((l, i) => txt(l, W / 2, y + 6 + i * 14, 8, '#ffe9a0', 'center')); }
 }
@@ -1754,10 +1799,13 @@ async function boot() {
   if (IS_IOS && !STANDALONE) $('iosTip').classList.remove('hidden');
   for (const n of ['camp', 'ruins', 'miniboss']) fetch(`assets/music/${n}.mp3`, { method: 'HEAD' }).then(r => { if (r.ok) MUSIC_AVAIL.add(n); }).catch(() => { });
 }
-let last = performance.now();
+let last = performance.now(), rawLast = last, refresh = 16.7;
 function loop(now) {
-  const dt = Math.min(0.05, (now - last) / 1000); last = now;
-  try { update(dt); render(); } catch (e) { console.error(e); }
   requestAnimationFrame(loop);
+  refresh += (Math.min(50, now - rawLast) - refresh) * 0.05; rawLast = now;   // measured screen refresh interval
+  if (refresh < 9.5 && now - last < 13) return;   // 120Hz+ screens: draw every other refresh (smooth 60-72fps, half the GPU work)
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (document.hidden) return;
+  try { update(dt); render(); } catch (e) { console.error(e); }
 }
 addEventListener('DOMContentLoaded', () => { boot(); requestAnimationFrame(loop); });

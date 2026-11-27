@@ -184,7 +184,7 @@ const STR = {
   kid_6: ['The Dark Knight looks just like you... but grumpier.', '어둠의 기사는 기사님이랑 똑같이 생겼대요... 근데 더 심술궂게 생겼대요.'],
   kid_7: ['Is it true there is a DRAGON in the volcano?! Can I come? No? Okay...', '화산에 진짜 용이 있어요?! 저도 가도 돼요? 안 돼요? 알았어요...'],
   smith_1: ['Bramble\'s the name, hammerin\'s the game! I made swords for Malgrim once. Finest knight I ever knew.', '내 이름은 브램블, 망치질이 내 인생이지! 예전에 말그림에게 칼을 만들어 줬었지. 내가 아는 최고의 기사였어.'],
-  smith_2: ['That Hero Shield at the shop? My work! Blocks from the sides AND bounces arrows right back.', '가게에 있는 영웅의 방패? 내 작품이지! 옆에서 오는 공격도 막고 화살을 그대로 튕겨낸다고.'],
+  smith_2: ['Me Hero Shield? Finest thing I ever forged! Blocks from the sides AND bounces arrows right back.', '내 영웅의 방패? 내가 만든 최고의 작품이지! 옆에서 오는 공격도 막고 화살을 그대로 튕겨낸다고.'],
   smith_3: ['A dull sword is a sad sword. Keep swinging, and it stays happy!', '무딘 칼은 슬픈 칼이야. 계속 휘둘러야 칼도 행복하지!'],
   baker_1: ['Fresh honey bread! On the house for our hero. *munch* ...There! All better!', '갓 구운 꿀빵이에요! 우리 영웅에겐 공짜! *냠냠* ...자! 이제 다 나았죠?'],
   baker_2: ['Maki keeps stealing my fish buns, and Ryoshi keeps stealing my meat buns. Partners in crime!', '마키는 내 붕어빵을 훔쳐 가고, 료시는 고기빵을 훔쳐 가요. 완전 단짝 도둑들이라니까요!'],
@@ -237,3 +237,92 @@ const STR = {
 };
 function t(k, ...a) { const e = STR[k]; let s = e ? (LANG === 'ko' && e[1] ? e[1] : e[0]) : k; a.forEach((v, i) => { s = s.split('{' + i + '}').join(v); }); return s; }
 function vt(k) { const e = VO[k]; return e ? (LANG === 'ko' ? e.ko : e.en) : ''; }
+
+/* =========================================================
+   GUILD & GEAR UPDATE — economy, hearts, quests, townsfolk voices, easter eggs
+   ========================================================= */
+Object.assign(STR, {
+  it_heart_d: ['+1 max heart & full heal! ({0} left)', '최대 하트 +1 & 완전 회복! (남은 수량 {0})'],
+  it_leather: ['Leather Tunic', '가죽 갑옷'], it_leather_d: ['Take 25% less damage.', '받는 피해 25% 감소.'],
+  it_chain: ['Chainmail', '사슬 갑옷'], it_chain_d: ['Take HALF damage!', '받는 피해 절반!'],
+  it_plate: ["Knight's Plate", '기사의 판금 갑옷'], it_plate_d: ['Take 70% less damage!', '받는 피해 70% 감소!'],
+  it_iron: ['Iron Shield', '철 방패'], it_iron_d: ['Blocks attacks from a wider angle.', '더 넓은 각도의 공격을 막아요.'],
+  it_shield_d: ['Blocks from the sides AND reflects shots!', '옆에서 오는 공격도 막고 반사해요!'],
+  forge_title: ["BRAMBLE'S FORGE", '브램블의 대장간'], owned: ['OWNED', '보유 중'], need_first: ['Needs {0} first', '먼저 {0} 필요'],
+  hpiece_got: ['PIECE OF HEART!  ({0}/4)', '하트 조각!  ({0}/4)'],
+  hpiece_full: ['4 pieces! A new HEART CONTAINER! Max hearts +1!', '조각 4개! 새 하트 그릇 완성! 최대 하트 +1!'],
+  hcont_got: ['HEART CONTAINER!  Max hearts +1!', '하트 그릇!  최대 하트 +1!'],
+  // guild
+  g_title: ["ADVENTURERS' GUILD", '모험가 길드'], sp_rook: ['CAPTAIN ROOK', '루크 대장'],
+  g_active: ['YOUR JOBS  ({0}/3)', '진행 중인 일  ({0}/3)'], g_offers: ['JOB BOARD', '일거리 게시판'],
+  g_accept: ['ACCEPT', '수락'], g_turnin: ['TURN IN', '보고하기'], g_drop: ['DROP', '포기'],
+  g_full: ['You can only carry 3 jobs at once!', '일은 한 번에 3개까지만 맡을 수 있어요!'],
+  g_reroll: ['NEW JOBS  ({0} coins)', '새 일거리  (동전 {0}개)'], g_none: ['No jobs yet. Explore beyond Treetown first!', '아직 일거리가 없어요. 먼저 트리타운 밖을 탐험하세요!'],
+  g_reward: ['{0} coins', '동전 {0}개'], g_piece: ['+ PIECE OF HEART', '+ 하트 조각'], g_paid: ['+{0} COINS!', '동전 +{0}!'],
+  g_done_toast: ['JOB DONE! Return to the Guild in Treetown.', '임무 완료! 트리타운 길드로 돌아가세요.'],
+  g_keys: ['1-3: ACCEPT    T: TURN IN    R: NEW JOBS    ESC: LEAVE', '1-3: 수락    T: 보고    R: 새 일거리    ESC: 나가기'],
+  g_ready: ['DONE!', '완료!'], g_progress: ['{0} / {1}', '{0} / {1}'], g_noactive: ['No jobs yet. Pick one from the board!', '아직 맡은 일이 없어요. 게시판에서 골라보세요!'],
+  g_jobs_hud: ['JOBS', '임무'], g_ret: ['Return to the Guild!', '길드로 돌아가세요!'],
+  qk_hunt: ['HUNT', '사냥'], qk_gather: ['GATHER', '수집'], qk_find: ['FIND', '찾기'], qk_elite: ['BOUNTY', '현상금'],
+  qt_hunt: ['{0}  {1}/{2}', '{0}  {1}/{2}'], qt_gather: ['{0}  {1}/{2}', '{0}  {1}/{2}'], qt_find: ['Find the {0}', '{0} 찾기'], qt_elite: ['Defeat {0}', '{0} 처치'],
+  qh_1: ['{0} keep stomping my turnips! Please defeat {1} of them in {2}.', '{0}이(가) 자꾸 내 순무를 짓밟아요! {2}에서 {1}마리만 혼내주세요.'],
+  qh_2: ["I can't sleep with all those {0} out there! Clear out {1} in {2}.", '{0} 때문에 잠을 못 자요! {2}에서 {1}마리를 물리쳐 주세요.'],
+  qh_3: ['Training challenge! Defeat {1} {0} in {2}. Go, go, GO!', '훈련 도전! {2}에서 {0} {1}마리를 처치해요. 가자, 가자, 가자!'],
+  qg_1: ['I need {1} {0} for my secret recipe. Do NOT ask what it is.', '비밀 요리에 {0} {1}개가 필요해요. 뭔지는 절대 묻지 마세요.'],
+  qg_2: ['For SCIENCE! Bring me {1} {0}. Any monster that drops them will do.', '과학을 위해! {0} {1}개를 가져다줘요. 어느 몬스터에게서 얻든 괜찮아요.'],
+  qf_1: ['I dropped my {0} somewhere in {1}! Please find it!', '{1} 어딘가에 {0}을(를) 떨어뜨렸어요! 찾아주세요!'],
+  qf_2: ['A sneaky goblin stole my {0} and ran off to {1}. Bring it back!', '얄미운 고블린이 내 {0}을(를) 훔쳐서 {1}(으)로 도망갔어요. 되찾아 주세요!'],
+  qe_1: ['WANTED: {0}! Last seen in {1}. Big, mean, and VERY rude.', '현상수배: {0}! {1}에서 마지막으로 목격. 크고, 사납고, 아주 무례함.'],
+  qe_2: ['A monster called {0} ate my lunch in {1}. Avenge my sandwich!', '{0}(이)라는 괴물이 {1}에서 내 점심을 먹었어요. 내 샌드위치의 복수를!'],
+  mn_slime_green: ['Green Slimes', '초록 슬라임'], mn_slime_blue: ['Blue Slimes', '파란 슬라임'], mn_slime_purple: ['Purple Slimes', '보라 슬라임'],
+  mn_slime_ice: ['Ice Slimes', '얼음 슬라임'], mn_slime_fire: ['Fire Slimes', '불 슬라임'], mn_goblin: ['Goblins', '고블린'], mn_archer: ['Goblin Archers', '고블린 궁수'],
+  mn_bat_purple: ['Cave Bats', '동굴 박쥐'], mn_bat_fire: ['Fire Bats', '불 박쥐'], mn_wolf: ['Frost Wolves', '서리 늑대'], mn_imp: ['Imps', '임프'],
+  mn_shade: ['Shadow Knights', '그림자 기사'], mn_skeleton: ['Skeletons', '해골 병사'], mn_wraith: ['Wraiths', '망령'], mn_lich: ['Liches', '리치'],
+  el_adj: ['MEGA|GRUMPY|ANCIENT|FURIOUS|SNEAKY|KING', '메가|심술쟁이|고대의|분노한|교활한|대왕'],
+  el_nick: ['Gloopy|Grumbletooth|Snaggle|Bonkers|Mudface|Stinkfoot', '끈적이|으르렁니|삐뚤이|꽝꽝이|진흙얼굴|구린발'],
+  mt_jelly: ['Slime Jelly', '슬라임 젤리'], mt_tooth: ['Goblin Teeth', '고블린 이빨'], mt_wing: ['Bat Wings', '박쥐 날개'], mt_pelt: ['Wolf Fur', '늑대 털'],
+  mt_horn: ['Imp Horns', '임프 뿔'], mt_bone: ['Old Bones', '오래된 뼈'], mt_ecto: ['Ectoplasm', '엑토플라즘'], mt_shadow: ['Shadow Wisps', '그림자 조각'],
+  li_locket: ['Lucky Locket', '행운의 목걸이'], li_teddy: ['Teddy Bear', '곰인형'], li_letter: ['Love Letter', '연애편지'], li_spoon: ['Golden Spoon', '황금 숟가락'], li_apple: ['Daegu Apple', '대구 사과'],
+  who: ['Farmer Bo|Granny Mae|Little Tilly|Sir Puddington|Mayor Plum|Fisher Jo|Professor Hoot|Auntie Kim from Daegu', '농부 보|메이 할머니|꼬마 틸리|푸딩턴 경|플럼 시장|어부 조|후트 교수|대구에서 온 김 이모'],
+  got_item: ['Found the {0}!', '{0}을(를) 찾았다!'], got_mat: ['+1 {0}', '{0} +1'],
+  elite_here: ['{0} is somewhere around here...', '{0}이(가) 이 근처 어딘가에 있다...'], elite_down: ['{0} defeated!', '{0} 처치!'],
+  // undead
+  skel_tip: ['The bones are twitching... SMASH the pile before it gets back up!', '뼈가 꿈틀거려요... 다시 일어나기 전에 뼈 더미를 부숴요!'],
+  wraith_tip: ['Wraiths vanish and strike from behind! Watch for the shimmer!', '망령은 사라졌다가 뒤에서 공격해요! 아른거림을 잘 봐요!'],
+  // easter eggs
+  sign_seomun: ['SEOMUN NIGHT MARKET (Treetown Branch)  -  Today\'s special: NAPJAK MANDU, the flattest dumplings in the world! ...Closed until the slimes go away.', '서문시장 야시장 (트리타운 지점)  -  오늘의 메뉴: 세상에서 제일 납작한 납작만두! ...슬라임이 사라질 때까지 휴업.'],
+  sign_daeprica: ['Locals say this volcano is almost as hot as a Daegu summer. ...Almost.', '이 동네 사람들은 이 화산이 대구의 여름만큼 덥다고 해요. ...거의요.'],
+  sign_83: ['From up here, on a very clear day, you can just barely see the 83 Tower in Daegu. (Squint harder.)', '아주 맑은 날 여기서 보면, 대구의 83타워가 아주 살짝 보여요. (눈을 더 가늘게 떠봐요.)'],
+  egg_daegu: ['DAEGU FIGHTING!  대구 파이팅!  +83 coins from the 83 Tower!', '대구 파이팅!  DAEGU FIGHTING!  83타워에서 동전 +83!'],
+  egg_apple: ['A famous DAEGU APPLE! Crunchy, sweet, and full of hearts!', '그 유명한 대구 사과! 아삭하고 달콤해서 하트가 가득 찼어요!'],
+  egg_loaf: ['Maki has become... a LOAF.', '마키가... 식빵이 되었다.'], egg_scream: ['RYOSHI SCREAM!!! (happy shiba noises)', '료시의 시바 비명!!! (행복한 시바 소리)'],
+  egg_maki: ["Maki: \"Mrrp?! That's MY name!\"", '마키: "냐앙?! 그건 내 이름이다냥!"'], egg_ryoshi: ['Ryoshi: "Woof?! That\'s MY name!"', '료시: "멍?! 그건 내 이름이다멍!"'],
+  egg_colin: ['The legendary GAME DIRECTOR has entered the game!', '전설의 게임 감독님이 입장하셨습니다!']
+});
+const _pipe = k => t(k).split('|');
+
+/* Townsfolk voices (loaded on demand when you talk to them) */
+Object.assign(V, { pip: 'FGY2WhTYpPnrIDTdsKH5', smith: 'wp4eQfowYhQRZDrkjpZN', baker: 'hpp4J3VqNfWAUOO0d1Us', wren: 'mFMUEMqOtw714XFL67m4', miner: 'eJYyrZ3hzdf2O5UdWSJ6', hermit: 'N2lVS1w4EtoT3dr4eOWO', sage: 'nPczCjzI2devNBz1zQrb', rook: 'IKne3meq5aSn9XLyUdCD' });
+Object.assign(STR, {
+  kid_8: ['Have you found any PIECES OF HEART? Collect four and you get a whole new heart!', '하트 조각 찾았어요? 네 개 모으면 하트가 하나 늘어나요!'],
+  kid_9: ['My cousin lives in Daegu! She says it gets so hot there in summer, the slimes melt into soup!', '내 사촌이 대구에 살아요! 여름엔 너무 더워서 슬라임이 녹아서 국이 된대요!'],
+  smith_4: ['This hammer? Forged in Daegu! Hottest forges in the world. In August they just leave the metal outside.', '이 망치? 대구에서 만든 거야! 세상에서 제일 뜨거운 대장간이지. 팔월엔 그냥 쇠를 밖에 내놓기만 하면 돼.'],
+  baker_4: ['New recipe! Daegu-style NAPJAK MANDU. Flat as a slime after you bonk it!', '새 메뉴! 대구식 납작만두! 기사님이 콩 때린 슬라임만큼 납작하지요!'],
+  story_6: ['Far to the east lies a city called Daegu, ringed by mountains, where the apples grow sweet as honey. Some say a Heartseed was once traded there... for a single basket of apples.', '저 멀리 동쪽에는 산으로 둘러싸인 대구라는 도시가 있단다. 사과가 꿀처럼 달게 자라는 곳이지. 옛날에 씨앗 하나가 거기서 사과 한 바구니와 바꿔졌다는 이야기도 있단다.'],
+  sage_4: ['On a clear day you can see all the way to Daegu from up here. ...I am joking. Or AM I?', '맑은 날엔 여기서 대구까지 다 보인다네. ...농담일세. 아니면... 진짜일까?']
+});
+const NPC_VOICE = { guard: 'guard', kid: 'pip', smith: 'smith', baker: 'baker', story: 'wren', miner: 'miner', hermit: 'hermit', sage: 'sage' };
+for (const k of Object.keys(STR)) { const m = k.match(/^(guard|kid|smith|baker|story|miner|hermit|sage)_\w+$/); if (m) VO[k] = { v: V[NPC_VOICE[m[1]]], en: STR[k][0], ko: STR[k][1], lazy: true }; }
+VO.elder_after_seed = { v: V.elder, en: STR.elder_after_seed[0], ko: STR.elder_after_seed[1], lazy: true };
+Object.assign(VO, {
+  r_greet: { v: V.rook, lazy: true, en: "Ho there, knight! Captain Rook, Adventurers' Guild. Folks around here need help, and they pay in good, shiny coin. Pick a job off the board!", ko: '어이, 기사 양반! 모험가 길드의 루크 대장이다. 이 동네 사람들은 도움이 필요하고, 반짝이는 동전으로 값을 치르지. 게시판에서 일거리를 골라봐!' },
+  r_hi: { v: V.rook, lazy: true, en: 'Back for more work? Good. The board never sleeps.', ko: '일거리 더 찾으러 왔나? 좋아. 게시판은 잠들지 않지.' },
+  r_accept: { v: V.rook, lazy: true, en: "Deal! Don't die out there. It's bad for business.", ko: '계약 성립! 밖에서 쓰러지지 마라. 장사에 안 좋거든.' },
+  r_done: { v: V.rook, lazy: true, en: "Ha! Job well done! Here's your reward, hero.", ko: '하! 아주 잘했어! 여기 보상이다, 영웅.' },
+  r_none: { v: V.rook, lazy: true, en: "No jobs for a rookie who's never left town! Go explore the woods first.", ko: '마을 밖에 한 번도 안 나가본 신참에게 줄 일은 없어! 먼저 숲부터 탐험하고 와.' },
+  f_greet: { v: V.smith, lazy: true, en: "Welcome to Bramble's Forge! Armor, shields, the good stuff. Not cheap, mind ye. Quality never is!", ko: '브램블의 대장간에 온 걸 환영하네! 갑옷이랑 방패, 좋은 물건들이지. 싸진 않아. 좋은 물건은 원래 비싼 법이거든!' },
+  f_buy: { v: V.smith, lazy: true, en: 'Ha HA! Wear it with pride!', ko: '하하! 자랑스럽게 입게나!' },
+  f_poor: { v: V.smith, lazy: true, en: "Ye'll need more coin than that! The Guild board pays well, ye know.", ko: '그걸론 돈이 모자라! 길드 게시판 일이 돈을 잘 준다네.' },
+  f_bye: { v: V.smith, lazy: true, en: 'Keep yer shield up!', ko: '방패 단단히 들고 다니게!' }
+});
+const LAZY_VO = Object.keys(VO).filter(k => VO[k].lazy);

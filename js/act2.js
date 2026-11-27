@@ -231,10 +231,10 @@ function useItem(kind) {
   if (kind === 'bomb') {
     if (!G.hasBombs) return; if (G.bombs <= 0) { toast(t('no_bombs'), 1.8); return; }
     if (G.bombsOut.length >= 3) return;
-    const [fx, fy] = DV[PL.face]; G.bombs--; G.bombsOut.push({ x: PL.x + fx * 24, y: PL.y + fy * 18 + 4, t: 1.6 }); sfx('blip', 0.6, 0.7);
+    const [fx, fy] = aimDir(); G.bombs--; G.bombsOut.push({ x: PL.x + fx * 24, y: PL.y + fy * 18 + 4, t: 1.6 }); sfx('blip', 0.6, 0.7);
   } else if (kind === 'bow') {
     if (!G.hasBow || PL.atk > 0) return; if (G.arrowCd > 0) return; if (G.ammo <= 0) { toast(t('no_arrows'), 1.8); return; }
-    const [fx, fy] = DV[PL.face]; G.ammo--; G.arrowCd = 0.35;
+    const [fx, fy] = aimDir(); G.ammo--; G.arrowCd = 0.35;
     G.parrows.push({ x: PL.x + fx * 16, y: PL.y - 24 + fy * 10, vx: fx * 430, vy: fy * 430, life: 1.2, dmg: 2 }); sfx('arrow', 0.7, 1.1);
   }
 }
@@ -339,7 +339,8 @@ function elderTalk() {
   if (f.act2 && !f.elder2) { f.elder2 = true; saveGame(); return openDialog(t('sp_elder'), vt('e_act2'), () => { if (!G.pet) setTimeout(() => toast(t('pet_join', t('maki') + ' & ' + t('ryoshi')), 5), 600); }, 'e_act2'); }
   if (f.act2 && G.seeds >= 3 && !f.elder3) { f.elder3 = true; f.elderSeeds = G.seeds; saveGame(); return openDialog(t('sp_elder'), vt('e_sky'), null, 'e_sky'); }
   if (f.act2 && G.seeds > (f.elderSeeds || 0)) { f.elderSeeds = G.seeds; saveGame(); return openDialog(t('sp_elder'), vt('e_seed'), null, 'e_seed'); }
-  openDialog(t('sp_elder'), G.flags.act2 ? t('elder_after_seed') : vt('e_return'), null, G.flags.act2 ? null : 'e_return');
+  if (G.flags.act2) return talk('sp_elder', 'elder_after_seed');
+  openDialog(t('sp_elder'), vt('e_return'), null, 'e_return');
 }
 function talkNPC(it) {
   const f = G.flags;
@@ -619,7 +620,7 @@ function drawCredits() {
 
 /* ---------------- HUD additions ---------------- */
 function drawHUD2() {
-  const nh = G.maxHp / 2, lw = Math.max(170, nh * 22 + 18);
+  const lw = hudLW();
   let x = lw + 12;
   if (G.hasBow || G.hasBombs) {
     const items = [G.hasBow && ['bow', 'i_bow', G.ammo], G.hasBombs && ['bomb', 'i_bomb', G.bombs]].filter(Boolean);
@@ -677,3 +678,4 @@ function applyLangDOM() {
 async function loadVoices(l) { if (l !== 'ko' || G.koLoaded) return; G.koLoaded = true; await Promise.all(VO_KEYS.map(k => loadAudio('ko_' + k, `assets/audio/voice_ko/${k}.mp3`))); }
 function setLang(l) { LANG = l; try { localStorage.setItem('slimebane_lang', l); } catch (e) { } applyLangDOM(); loadVoices(l); sfx('blip', 0.6); }
 for (const id of ['langBtn', 'langBtn2', 'pLang']) { const el = $(id); if (el) el.addEventListener('click', e => { e.stopPropagation(); setLang(LANG === 'ko' ? 'en' : 'ko'); }); }
+for (const k of ['caves', 'frost', 'volcano', 'sky1', 'sky2']) ZDEF[k].act = 2;
