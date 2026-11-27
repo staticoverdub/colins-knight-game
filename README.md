@@ -4,8 +4,15 @@ A pixel-art browser adventure designed by **Colin** — a Two Tails Games produc
 
 Play it: https://staticoverdub.github.io/colins-knight-game/
 
-- **Controls (keyboard):** WASD / arrows to move · Space to swing · E to talk/open · Q for a potion · P to pause · F for fullscreen
-- **Controls (phone/tablet):** left thumb to move · red button to swing · TALK to talk/open · potion button to drink
+- **Controls (keyboard):** WASD / arrows to move · Space to swing · Shift to dash · E to talk/open · Q for a potion · C for the bow · V for a bomb · P to pause · F for fullscreen
+- **Controls (phone/tablet):** left thumb to move · red button to swing · blue button to dash · TALK to talk/open · potion button to drink · ITEM/SWAP for bow & bombs
+- **Language:** English / 한국어 toggle on the title screen and pause menu (text *and* voices)
+- **iPhone/iPad:** Share → Add to Home Screen to play fullscreen
+
+## The story
+**Act I:** goblins and slimes threaten Treetown. Fight through the Whispering Woods, Sunset Glade, the Goblin Encampment (Grukk the Warchief), the Twilight Thicket and the Haunted Ruins to the GIANT GOBLINSLIME.
+
+**Act II: The Shadow of the Dark Knight.** Malgrim, Treetown's fallen champion, has stolen the Elder Tree's four Heartseeds. Recover them from the Crystal Caves (Crystal Golem → bombs), Frostpeak (Yeti King → bow) and the Ember Volcano (Ember Dragon), then climb the Elder Tree to the Sky Castle for the final duel.
 
 ## Credits
 - Game Director & Designer: Colin
@@ -20,4 +27,6 @@ python3 -m http.server 8765
 # open http://127.0.0.1:8765
 ```
 
-Test shortcuts: `?skip&name=Colin&zone=forest2&sword=3` jumps straight into an area (zones: town, forest1, forest2, forest3, swamp); `&touch` forces the phone controls.
+Test shortcuts: `?skip&name=Colin&zone=forest2&sword=3` jumps straight into an area (zones: town, forest1, forest2, camp, forest3, ruins, swamp, caves, frost, volcano, sky1, sky2); add `&act2` to start with Act II unlocked (bombs, bow, Ryoshi as sidekick) and `&seeds=stone,ice,fire` for Heartseeds; `&touch` forces the phone controls.
+
+Code lives in `js/lang.js` (all text + voice script, English & Korean), `js/game.js` (engine + Act I) and `js/act2.js` (Act II).
