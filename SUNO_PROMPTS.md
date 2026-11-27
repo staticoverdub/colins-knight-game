@@ -47,3 +47,26 @@ short triumphant 16-bit retro RPG victory fanfare, chiptune brass and bells, cel
 ---
 
 Tip: if a track has a long fade-out or intro, that's fine. I'll handle the looping in the game.
+
+---
+
+# New tracks (expansion)
+The game already plays fallback music until these exist. Drop them into `assets/music/` with these exact names and they'll be picked up automatically.
+
+## 6. Goblin Encampment → `camp.mp3`
+**Style:**
+tense 16-bit retro RPG goblin war camp theme, chiptune, pounding tribal war drums, low growling bass, sneaky staccato woodwinds, menacing and adventurous, dusk, 110 bpm, seamless loop, instrumental
+
+**Title:** Drums of the Horde
+
+## 7. Haunted Ruins → `ruins.mp3`
+**Style:**
+eerie 16-bit retro RPG haunted castle ruins theme, chiptune, ghostly music box melody, echoing choir pads, slow harpsichord arpeggios, mysterious and spooky but heroic undertone, 85 bpm, seamless loop, instrumental
+
+**Title:** Where Shadows Dwell
+
+## 8. Warchief Mini-Boss → `miniboss.mp3`
+**Style:**
+aggressive 16-bit retro RPG mini-boss battle music, chiptune, heavy tribal drums, distorted bass riff, fast brass stabs, war chant energy, intense, 150 bpm, seamless loop, instrumental
+
+**Title:** Grukk Smash!
