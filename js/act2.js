@@ -578,7 +578,7 @@ function startBoss2(kind) {
   G.mini = { kind, x: (A.x0 + A.x1) / 2, y: y0, hp: def.hp, max: def.hp, state: 'walk', t: 0, face: 'south', walkT: 0, flash: 0, kbx: 0, kby: 0, phase: 1, seq: 0, taunt: 12, hitBy: -1, moving: false, r: 28, z: kind === 'dragon' ? 170 : 0, dir: 1 };
   G.camTarget = { x: G.mini.x, y: G.mini.y };
   G.cineEnd = 2.6;
-  if (kind === 'dk') { setTimeout(() => { const d = say('dk_intro'); G.cineEnd = G.cineT + d + 0.4; }, 700); }
+  if (kind === 'dk') { setTimeout(() => { const d = say((G.armor || 0) >= 3 ? 'dk_intro_plate' : 'dk_intro'); G.cineEnd = G.cineT + d + 0.4; }, 700); }
   else { sfx('boss_roar', 1, kind === 'golem' ? 0.7 : kind === 'yeti' ? 1.0 : 0.8); G.banner = { title: t(BOSSNAME[kind]), sub: '', t: 2.6 }; }
 }
 function updateBoss2Cine(dt) {

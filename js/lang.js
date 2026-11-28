@@ -45,6 +45,7 @@ const VO = {
   n_sky: { v: V.narr, en: 'The Sky Castle. High above the clouds, the Dark Knight waits.', ko: '하늘 성. 구름 위 높은 곳에서, 어둠의 기사가 기다리고 있습니다.' },
   n_seed: { v: V.narr, en: 'A Heartseed! It glows warm in your hands, like a tiny sun.', ko: '생명의 씨앗이다! 손 안에서 작은 태양처럼 따뜻하게 빛나요.' },
   dk_intro: { v: V.dk, en: 'So, you came. We are the same, you and I. Two knights... but only one can protect Treetown. Draw your sword!', ko: '결국 왔군. 너와 나는 똑같다. 두 명의 기사... 하지만 트리타운을 지킬 수 있는 건 단 한 명뿐. 칼을 뽑아라!' },
+  dk_intro_plate: { v: V.dk, en: "That armor... gold trim, a red cape. I wore armor like that once, when I was Treetown's champion. So... you've become a real knight. But only one of us can protect Treetown. Draw your sword!", ko: '그 갑옷... 금빛 장식에 붉은 망토라. 나도 한때 그런 갑옷을 입었지. 트리타운의 영웅이었을 때. 그래... 진짜 기사가 되었군. 하지만 트리타운을 지킬 수 있는 건 단 한 명뿐. 칼을 뽑아라!' },
   dk_taunt1: { v: V.dk, en: 'Too slow!', ko: '너무 느리군!' },
   dk_taunt2: { v: V.dk, en: 'Is that all you have?', ko: '그게 전부인가?' },
   dk_phase2: { v: V.dk, en: 'Enough games! Witness the power of the Shadow Crown!', ko: '장난은 여기까지다! 그림자 왕관의 힘을 보아라!' },
