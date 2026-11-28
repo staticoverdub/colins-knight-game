@@ -18,6 +18,8 @@ Play it: https://staticoverdub.github.io/colins-knight-game/
 
 **The Chronicle.** Wendel, a wandering bard, follows your knight and writes a storybook of *your* playthrough: the real days you played, every land you reach, each boss (and how many tries it took), close calls, falls, bounties, gear and pets. Big moments are captured straight from the game and painted in a storybook style. Read it from the pause menu, and share any page as an image. (`js/chronicle.js`)
 
+**Worn gear.** The knight now wears what you buy. There are four armor looks (Squire → Leather → Chainmail → Knight's Plate), each a full set of walk/swing/dash animations. The sword and shield are painted in key colors (green/magenta) and recolored live to the gear you own (iron/steel/flame swords; wood/iron/hero shields), so 4 sprite sets cover all 36 combinations (`js/gear.js`, art in `assets/art/knight_gear`).
+
 ## Credits
 - Game Director & Designer: Colin
 - Executive Producers: Maki & Ryoshi
